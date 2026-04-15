@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="夢カレンダー">
+<meta name="theme-color" content="#2bb5b5">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Dream Calendar - 夢を叶えるカレンダー</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Playfair+Display:wght@400;600&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #f7f9fc;
+    --card: #ffffff;
+    --card-hover: #f0f4f8;
+    --accent: #2bb5b5;
+    --accent2: #5b9bd5;
+    --accent3: #e8b84b;
+    --gold: #d4943a;
+    --text: #2c3e50;
+    --text-sub: #8899a6;
+    --border: #e8edf2;
+    --danger: #e74c6f;
+    --success: #2bb5b5;
+    --priority-high: #e74c6f;
+    --priority-mid: #e8b84b;
+    --priority-low: #2bb5b5;
+  }
+  body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Header - Ocean */
+  .header {
+    text-align: center; padding: 80px 20px 50px; position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #87ceeb 0%, #40b4c9 30%, #1ca7c4 60%, #e0c98f 85%, #f5e6c8 100%);
+    background-image: url('ocean.jpg');
+    background-size: cover;
+    background-position: center 30%;
+    min-height: 200px;
+  }
+  .header::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.0) 0%, rgba(255,255,255,0.0) 50%, rgba(247,249,252,0.9) 85%, var(--bg) 100%);
+  }
+  .header h1 { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 600; letter-spacing: 3px; color: #333; text-shadow: 0 1px 6px rgba(255,255,255,0.6); position: relative; z-index: 1; }
+  .header .subtitle { margin-top: 6px; font-size: 13px; color: #555; letter-spacing: 3px; font-weight: 300; text-shadow: 0 1px 4px rgba(255,255,255,0.5); position: relative; z-index: 1; }
+  .header .dream-text { margin-top: 20px; padding: 10px 28px; background: rgba(255,255,255,0.5); backdrop-filter: blur(10px); border-radius: 30px; display: inline-block; font-size: 14px; color: #333; font-weight: 500; letter-spacing: 1px; border: 1px solid rgba(255,255,255,0.4); position: relative; z-index: 1; }
+
+  /* Stats */
+  .stats-bar { display: flex; justify-content: center; gap: 28px; padding: 20px; background: var(--card); border-bottom: 1px solid var(--border); flex-wrap: wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .stat-item { text-align: center; }
+  .stat-number { font-size: 24px; font-weight: 700; }
+  .stat-label { font-size: 11px; color: var(--text-sub); margin-top: 2px; letter-spacing: 1px; }
+
+  /* Income tracker */
+  .income-bar { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 14px 20px; background: var(--card); border-bottom: 1px solid var(--border); }
+  .income-bar .label { font-size: 12px; color: var(--text-sub); font-weight: 500; }
+  .income-progress-bg { flex: 1; max-width: 400px; height: 12px; background: #e8edf2; border-radius: 6px; overflow: hidden; }
+  .income-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 6px; transition: width 0.5s; }
+  .income-amount { font-size: 15px; font-weight: 700; color: var(--gold); min-width: 120px; text-align: right; }
+
+  /* Nav */
+  .nav { display: flex; justify-content: center; gap: 8px; padding: 14px; background: var(--card); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .nav button { padding: 8px 20px; border: 1.5px solid var(--border); background: transparent; color: var(--text-sub); border-radius: 25px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; transition: all 0.3s; }
+  .nav button:hover { border-color: var(--accent); color: var(--accent); }
+  .nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  /* Calendar */
+  .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .calendar-header h2 { font-size: 22px; font-weight: 500; color: var(--text); }
+  .calendar-header button { padding: 8px 18px; background: var(--card); border: 1.5px solid var(--border); color: var(--text-sub); border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .calendar-header button:hover { border-color: var(--accent); color: var(--accent); }
+  .add-goal-btn { background: var(--accent) !important; color: #fff !important; border-color: var(--accent) !important; font-size: 13px !important; padding: 8px 16px !important; border-radius: 20px !important; font-weight: 500; }
+  .add-goal-btn:hover { background: #249e9e !important; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .calendar-grid .day-name { text-align: center; font-size: 12px; color: var(--text-sub); padding: 8px 0; font-weight: 500; }
+  .calendar-grid .day-cell { height: 90px; background: var(--card); border-radius: 10px; padding: 6px; cursor: pointer; transition: all 0.2s; overflow-y: auto; overflow-x: hidden; border: 1.5px solid var(--border); }
+  .calendar-grid .day-cell:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(43,181,181,0.1); }
+  .calendar-grid .day-cell.today { border: 2.5px solid var(--accent); background: rgba(43,181,181,0.03); }
+  .calendar-grid .day-cell.empty { background: transparent; cursor: default; height: 90px; border-color: transparent; }
+  .calendar-grid .day-cell.empty:hover { border-color: transparent; box-shadow: none; }
+  .calendar-grid .day-cell.drag-over { background: rgba(43,181,181,0.08); border: 2px dashed var(--accent); }
+  .day-number { font-size: 12px; color: var(--text-sub); margin-bottom: 4px; font-weight: 500; }
+  .day-cell.today .day-number { color: var(--accent); font-weight: 700; }
+  .day-goal { font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: grab; user-select: none; font-weight: 500; }
+  .day-goal:active { cursor: grabbing; }
+  .day-goal.dragging { opacity: 0.4; }
+  .day-goal.cat-brain { background: rgba(43,181,181,0.12); color: #1a8a8a; }
+  .day-goal.cat-promo { background: rgba(91,155,213,0.12); color: #3a7bc0; }
+  .day-goal.cat-course { background: rgba(232,184,75,0.15); color: #b08520; }
+  .day-goal.cat-ai { background: rgba(156,120,200,0.12); color: #7a50b0; }
+  .day-goal.cat-dream { background: rgba(231,76,111,0.1); color: #c0345a; }
+  .day-goal.cat-other { background: rgba(0,0,0,0.05); color: var(--text-sub); }
+  .day-goal.done { opacity: 0.4; text-decoration: line-through; }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 40px; }
+  .timeline::before { content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3), var(--danger)); }
+  .timeline-year { margin-bottom: 30px; }
+  .timeline-year h3 { font-size: 20px; font-weight: 500; color: var(--text); margin-bottom: 16px; position: relative; }
+  .timeline-year h3::before { content: ''; position: absolute; left: -33px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .timeline-item { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 12px; transition: all 0.2s; cursor: pointer; border-left: 5px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .timeline-item:hover { transform: translateX(4px); box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+  .timeline-item.priority-high { border-left-color: var(--priority-high); }
+  .timeline-item.priority-mid { border-left-color: var(--priority-mid); }
+  .timeline-item.priority-low { border-left-color: var(--priority-low); }
+  .timeline-item .month { min-width: 50px; font-size: 13px; color: var(--text-sub); font-weight: 500; }
+  .timeline-item .content { flex: 1; }
+  .timeline-item .title { font-size: 15px; font-weight: 500; color: var(--text); }
+  .timeline-item .desc { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+  .timeline-item .money { font-size: 13px; color: var(--gold); font-weight: 700; margin-top: 4px; }
+  .timeline-item .steps { margin-top: 8px; }
+  .timeline-item .step { font-size: 11px; color: var(--text-sub); padding: 2px 0; display: flex; align-items: center; gap: 6px; }
+  .timeline-item .step::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--accent2); flex-shrink: 0; }
+
+  /* Goal List */
+  .goal-list { display: grid; gap: 12px; }
+  .goal-card { background: var(--card); border-radius: 12px; padding: 16px 20px; transition: all 0.2s; border-left: 6px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .goal-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+  .goal-card.priority-high { border-left-color: var(--priority-high); background: linear-gradient(90deg, rgba(231,76,111,0.03), var(--card) 20%); }
+  .goal-card.priority-mid { border-left-color: var(--priority-mid); background: linear-gradient(90deg, rgba(232,184,75,0.03), var(--card) 20%); }
+  .goal-card.priority-low { border-left-color: var(--priority-low); background: linear-gradient(90deg, rgba(43,181,181,0.03), var(--card) 20%); }
+  .goal-card-header { display: flex; align-items: center; gap: 12px; }
+  .goal-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #c0c8d0; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.3s; }
+  .goal-check.checked { background: var(--success); border-color: var(--success); }
+  .goal-check.checked::after { content: '\2713'; color: #fff; font-size: 14px; font-weight: 700; }
+  .goal-info { flex: 1; }
+  .goal-info .goal-title { font-size: 15px; font-weight: 500; }
+  .goal-info .goal-title.done { text-decoration: line-through; opacity: 0.5; }
+  .goal-info .goal-meta { font-size: 12px; color: var(--text-sub); margin-top: 4px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .goal-money-tag { font-size: 13px; color: var(--gold); font-weight: 700; background: rgba(212,148,58,0.1); padding: 4px 12px; border-radius: 10px; }
+  .priority-tag { font-size: 11px; padding: 4px 12px; border-radius: 10px; font-weight: 700; letter-spacing: 0.5px; }
+  .priority-tag.high { background: rgba(231,76,111,0.1); color: var(--priority-high); }
+  .priority-tag.mid { background: rgba(232,184,75,0.12); color: #b08520; }
+  .priority-tag.low { background: rgba(43,181,181,0.1); color: var(--priority-low); }
+  .goal-date { font-size: 13px; color: var(--text-sub); min-width: 80px; text-align: right; }
+  .goal-delete { color: var(--text-sub); cursor: pointer; opacity: 0; transition: opacity 0.2s; font-size: 18px; }
+  .goal-card:hover .goal-delete { opacity: 1; }
+  .goal-delete:hover { color: var(--danger); }
+  .goal-steps { margin-top: 10px; padding-left: 36px; }
+
+  /* Toast */
+  .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px); background: #2c3e50; color: #fff; padding: 14px 20px; border-radius: 14px; font-size: 14px; font-family: inherit; z-index: 200; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); opacity: 0; transition: all 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .toast button { background: var(--accent); color: #fff; border: none; padding: 6px 14px; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+
+  /* Done section */
+  .done-section { margin-top: 28px; }
+  .done-toggle { display: flex; align-items: center; gap: 8px; padding: 10px 0; cursor: pointer; color: var(--text-sub); font-size: 13px; font-weight: 500; border: none; background: none; font-family: inherit; width: 100%; }
+  .done-toggle .arrow { transition: transform 0.2s; font-size: 10px; }
+  .done-toggle .arrow.open { transform: rotate(90deg); }
+  .done-toggle .count { background: var(--border); padding: 2px 10px; border-radius: 10px; font-size: 11px; }
+  .done-list { display: grid; gap: 8px; margin-top: 8px; }
+  .done-card { background: var(--card); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); opacity: 0.7; }
+  .done-card .done-title { flex: 1; font-size: 14px; text-decoration: line-through; color: var(--text-sub); }
+  .done-card .done-date { font-size: 12px; color: var(--text-sub); }
+  .done-card .undo-btn { padding: 6px 12px; font-size: 12px; color: var(--accent); background: rgba(43,181,181,0.1); border: 1px solid var(--accent); border-radius: 12px; cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; transition: all 0.2s; }
+  .done-card .undo-btn:hover { background: var(--accent); color: #fff; }
+  .goal-step { font-size: 12px; color: var(--text-sub); padding: 4px 0; display: flex; align-items: center; gap: 8px; }
+  .goal-step-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #c0c8d0; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; transition: all 0.2s; }
+  .goal-step-check.checked { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .goal-step-text.done { text-decoration: line-through; opacity: 0.5; }
+
+  /* Memo */
+  .memo-container { max-width: 600px; margin: 0 auto; }
+  .memo-input-area { display: flex; gap: 6px; margin-bottom: 20px; width: 100%; }
+  .memo-input-area input { flex: 1; min-width: 0; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 25px; font-family: inherit; font-size: 15px; background: var(--card); color: var(--text); outline: none; transition: border-color 0.2s; }
+  .memo-input-area input:focus { border-color: var(--accent); }
+  .memo-input-area input::placeholder { color: #b8c4ce; }
+  .memo-input-area button { padding: 12px 14px; background: var(--accent); color: #fff; border: none; border-radius: 25px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; transition: all 0.2s; flex-shrink: 0; }
+  .memo-input-area button:hover { background: #249e9e; }
+  .mic-btn { padding: 12px 12px !important; background: var(--card) !important; color: var(--text-sub) !important; border: 1.5px solid var(--border) !important; font-size: 16px !important; }
+  .mic-btn:hover { border-color: var(--accent) !important; color: var(--accent) !important; background: var(--card) !important; }
+  .mic-btn.recording { background: var(--danger) !important; color: #fff !important; border-color: var(--danger) !important; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .memo-list { display: grid; gap: 8px; }
+  .memo-card { background: var(--card); border-radius: 12px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-left: 4px solid var(--accent3); animation: memoIn 0.3s ease; }
+  @keyframes memoIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .memo-card .memo-text { flex: 1; font-size: 14px; line-height: 1.6; color: var(--text); }
+  .memo-card .memo-time { font-size: 11px; color: var(--text-sub); white-space: nowrap; margin-top: 2px; }
+  .memo-card .memo-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .memo-card .memo-btn { width: 28px; height: 28px; border-radius: 50%; border: none; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; background: transparent; color: var(--text-sub); }
+  .memo-card .memo-btn:hover { background: var(--card-hover); }
+  .memo-card .memo-btn.promote:hover { color: var(--accent); }
+  .memo-card .memo-btn.delete:hover { color: var(--danger); }
+  .memo-empty { text-align: center; padding: 60px 20px; color: var(--text-sub); }
+  .memo-empty .emoji { font-size: 48px; margin-bottom: 12px; }
+  .memo-empty p { font-size: 14px; line-height: 1.8; }
+  .memo-count { font-size: 12px; color: var(--text-sub); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .memo-count .clear-all { font-size: 11px; color: var(--text-sub); background: none; border: 1px solid var(--border); padding: 4px 12px; border-radius: 12px; cursor: pointer; font-family: inherit; }
+  .memo-count .clear-all:hover { color: var(--danger); border-color: var(--danger); }
+
+  /* Modal */
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(44,62,80,0.4); backdrop-filter: blur(4px); z-index: 100; justify-content: center; align-items: center; overflow-y: auto; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--card); border-radius: 16px; padding: 32px; width: 100%; max-width: 520px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .modal h3 { font-size: 18px; font-weight: 500; color: var(--accent); margin: 0; }
+  .modal-close { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border); background: transparent; color: var(--text-sub); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+  .modal-close:hover { background: var(--bg); color: var(--danger); border-color: var(--danger); }
+  .modal label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 6px; margin-top: 16px; font-weight: 500; }
+  .modal input, .modal select, .modal textarea { width: 100%; padding: 10px 14px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; font-size: 14px; }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(43,181,181,0.1); }
+  .modal textarea { height: 60px; resize: vertical; }
+  .modal-row { display: flex; gap: 12px; }
+  .modal-row > div { flex: 1; }
+  .modal-actions { display: flex; gap: 12px; margin-top: 24px; }
+  .modal-actions button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-family: inherit; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: var(--accent); color: #fff; font-weight: 500; }
+  .btn-primary:hover { background: #249e9e; }
+  .btn-secondary { background: transparent; color: var(--text-sub); border: 1.5px solid var(--border) !important; }
+  .btn-secondary:hover { background: var(--bg); }
+
+  /* Steps editor */
+  .steps-editor { margin-top: 8px; }
+  .step-input-row { display: flex; gap: 8px; margin-bottom: 6px; }
+  .step-input-row input { flex: 1; padding: 8px 12px; font-size: 13px; }
+  .step-input-row button { padding: 8px 12px; background: transparent; border: 1.5px solid var(--border); color: var(--text-sub); border-radius: 8px; cursor: pointer; font-size: 16px; }
+  .step-input-row button:hover { color: var(--danger); border-color: var(--danger); }
+  .add-step-btn { padding: 6px 14px; background: transparent; border: 1.5px dashed var(--accent); color: var(--accent); border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 12px; width: 100%; margin-top: 4px; }
+  .add-step-btn:hover { background: rgba(43,181,181,0.05); }
+
+  /* FAB */
+  .fab { position: fixed; bottom: 30px; right: 30px; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: #fff; font-size: 28px; cursor: pointer; box-shadow: 0 4px 20px rgba(43,181,181,0.35); transition: all 0.3s; z-index: 50; }
+  .fab:hover { transform: scale(1.1); box-shadow: 0 6px 30px rgba(43,181,181,0.5); }
+
+  /* Category colors */
+  .cat-brain { color: #1a8a8a; }
+  .cat-promo { color: #3a7bc0; }
+  .cat-course { color: #b08520; }
+  .cat-ai { color: #7a50b0; }
+  .cat-dream { color: #c0345a; }
+  .cat-other { color: var(--text-sub); }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .calendar-grid .day-cell { height: 60px; }
+    .day-goal { display: none; }
+    .day-cell.has-goals::after { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin: 4px auto 0; }
+    .stats-bar { gap: 12px; }
+    .header h1 { font-size: 22px; }
+    .modal-row { flex-direction: column; gap: 0; }
+  }
+  .view { display: none; }
+
+  /* Subsidy page */
+  .subsidy-hero {
+    text-align: center; padding: 32px 20px 24px;
+    background: linear-gradient(135deg, rgba(43,181,181,0.06), rgba(91,155,213,0.06));
+    border-radius: 16px; margin-bottom: 24px;
+    border: 1.5px solid var(--border);
+  }
+  .subsidy-hero h2 { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .subsidy-hero p { font-size: 14px; color: var(--text-sub); line-height: 1.8; max-width: 600px; margin: 0 auto; }
+  .subsidy-merit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .subsidy-merit-card {
+    background: var(--card); border-radius: 14px; padding: 20px; border-left: 5px solid var(--accent);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06); line-height: 1.8;
+  }
+  .subsidy-merit-card.blue { border-left-color: var(--accent2); }
+  .subsidy-merit-card.gold { border-left-color: var(--accent3); }
+  .subsidy-merit-card h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .subsidy-merit-card p { font-size: 13px; color: var(--text-sub); }
+  .subsidy-section { margin-bottom: 28px; }
+  .subsidy-section h3 {
+    font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 14px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--accent); display: inline-block;
+  }
+  .subsidy-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 16px; }
+  .subsidy-table th { background: rgba(43,181,181,0.08); padding: 12px 14px; font-size: 12px; color: var(--text-sub); font-weight: 600; text-align: left; }
+  .subsidy-table td { padding: 12px 14px; font-size: 13px; border-top: 1px solid var(--border); color: var(--text); line-height: 1.6; }
+  .subsidy-table tr:hover td { background: rgba(43,181,181,0.02); }
+  .subsidy-amount { font-weight: 700; color: var(--gold); }
+  .subsidy-checklist { display: grid; gap: 10px; }
+  .subsidy-check-item {
+    background: var(--card); border-radius: 12px; padding: 16px 20px;
+    display: flex; align-items: flex-start; gap: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: all 0.2s;
+    border-left: 5px solid var(--accent);
+  }
+  .subsidy-check-item.urgent { border-left-color: var(--priority-high); }
+  .subsidy-check-item.done { opacity: 0.5; }
+  .subsidy-check-box {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #c0c8d0;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.3s; margin-top: 2px;
+  }
+  .subsidy-check-box.checked { background: var(--success); border-color: var(--success); }
+  .subsidy-check-box.checked::after { content: '\2713'; color: #fff; font-size: 14px; font-weight: 700; }
+  .subsidy-check-item.done .subsidy-check-title { text-decoration: line-through; }
+  .subsidy-check-title { font-size: 15px; font-weight: 500; color: var(--text); }
+  .subsidy-check-detail { font-size: 13px; color: var(--text-sub); margin-top: 4px; line-height: 1.7; }
+  .subsidy-check-deadline { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 10px; margin-top: 6px; }
+  .subsidy-check-deadline.red { background: rgba(231,76,111,0.1); color: var(--priority-high); }
+  .subsidy-check-deadline.yellow { background: rgba(232,184,75,0.12); color: #b08520; }
+  .subsidy-check-deadline.green { background: rgba(43,181,181,0.1); color: #1a8a8a; }
+  .subsidy-progress-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 14px 20px; background: var(--card); border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .subsidy-progress-bar .label { font-size: 13px; color: var(--text-sub); font-weight: 500; white-space: nowrap; }
+  .subsidy-progress-bg { flex: 1; height: 12px; background: #e8edf2; border-radius: 6px; overflow: hidden; }
+  .subsidy-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 6px; transition: width 0.5s; }
+  .subsidy-progress-text { font-size: 15px; font-weight: 700; color: var(--accent); min-width: 50px; text-align: right; }
+  .subsidy-note {
+    background: rgba(232,184,75,0.08); border: 1.5px solid rgba(232,184,75,0.3);
+    border-radius: 12px; padding: 16px 20px; font-size: 13px; color: var(--text);
+    line-height: 1.8; margin-top: 20px;
+  }
+  .subsidy-note strong { color: #b08520; }
+  @media (max-width: 768px) {
+    .subsidy-table { font-size: 12px; }
+    .subsidy-table th, .subsidy-table td { padding: 8px 10px; }
+    .subsidy-merit-grid { grid-template-columns: 1fr; }
+  }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Dream Calendar</h1>
+  <div class="subtitle">夢を叶えるカレンダー</div>
+  <div class="dream-text">🏠 2029年 湘南・鎌倉にお店をオープン</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-number" style="color:var(--accent)" id="stat-total">0</div>
+    <div class="stat-label">やること</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" style="color:var(--success)" id="stat-done">0</div>
+    <div class="stat-label">達成!</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" style="color:var(--gold)" id="stat-progress">0%</div>
+    <div class="stat-label">進捗</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" style="color:var(--accent2)" id="stat-days">0</div>
+    <div class="stat-label">1000万まで</div>
+  </div>
+</div>
+
+<div class="income-bar">
+  <div class="label">目標収入</div>
+  <div class="income-progress-bg">
+    <div class="income-progress-fill" id="income-fill" style="width:0%"></div>
+  </div>
+  <div class="income-amount" id="income-text">0万 / 1,000万</div>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="switchView('calendar')">📅 カレンダー</button>
+  <button onclick="switchView('timeline')">🛤️ タイムライン</button>
+  <button onclick="switchView('list')">📋 リスト</button>
+  <button onclick="switchView('memo')">💡 メモ</button>
+  <button onclick="switchView('subsidy')">💰 補助金</button>
+</div>
+
+<div class="main">
+  <div class="view active" id="view-calendar">
+    <div class="calendar-header">
+      <button onclick="changeMonth(-1)">&#8592;</button>
+      <h2 id="calendar-title">2026年 4月</h2>
+      <button onclick="changeMonth(1)">&#8594;</button>
+      <button onclick="openModal()" class="add-goal-btn">＋ 新規追加</button>
+    </div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+  </div>
+
+  <div class="view" id="view-timeline">
+    <div id="timeline-container" class="timeline"></div>
+  </div>
+
+  <div class="view" id="view-memo">
+    <div class="memo-container">
+      <div class="memo-input-area">
+        <input type="text" id="memo-input" placeholder="💡 思いついたことをメモ..." onkeydown="if(event.key==='Enter')addMemo()">
+        <button class="mic-btn" id="mic-btn" onclick="toggleVoice()" title="音声入力">🎤</button>
+        <button onclick="addMemo()">追加</button>
+      </div>
+      <div class="memo-count" id="memo-count-bar" style="display:none;">
+        <span id="memo-count-text"></span>
+        <button class="clear-all" onclick="clearAllMemos()">全削除</button>
+      </div>
+      <div id="memo-list" class="memo-list"></div>
+    </div>
+  </div>
+
+  <!-- Subsidy View -->
+  <div class="view" id="view-subsidy">
+    <div class="subsidy-hero">
+      <h2>補助金チャレンジ</h2>
+      <p>返さなくていいお金で、事業投資のハードルをぐっと下げる。<br>
+      約100万円の投資が、実質50万円でできる可能性あり。</p>
+    </div>
+    <div class="subsidy-merit-grid">
+      <div class="subsidy-merit-card">
+        <h4>「攻め」のお金が使える</h4>
+        <p>広告・イベント・ツールなど、今まで「もったいないかな...」と思っていた投資を、半額以下の自己負担で試せる。</p>
+      </div>
+      <div class="subsidy-merit-card blue">
+        <h4>事業計画が整理される</h4>
+        <p>申請で事業計画書を書くことで、「何にいくら使って、どう売上につなげるか」を言語化する機会になる。</p>
+      </div>
+      <div class="subsidy-merit-card gold">
+        <h4>AI導入コンサルの武器になる</h4>
+        <p>「補助金使えばAI導入のコスト下がりますよ」とクライアントに提案できるようになる。提案力がぐんと上がる。</p>
+      </div>
+    </div>
+    <div class="subsidy-section">
+      <h3>狙える補助金</h3>
+      <table class="subsidy-table">
+        <thead>
+          <tr><th>補助金名</th><th>上限額</th><th>締切</th><th>使えるもの</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>小規模事業者持続化補助金</strong>（第19回）</td>
+            <td class="subsidy-amount">通常50万 / 創業枠 最大250万円</td>
+            <td>2026/4/30</td>
+            <td>広告費、イベント出展、LP制作、交通費（販路開拓目的）</td>
+          </tr>
+          <tr>
+            <td><strong>デジタル化・AI導入補助金</strong>（旧IT導入補助金）</td>
+            <td class="subsidy-amount">最大450万円</td>
+            <td>1次：2026/5/12</td>
+            <td>Mac（AI搭載M3/M4）、Adobe、AI課金、クラウドツール</td>
+          </tr>
+          <tr>
+            <td><strong>神奈川県創業支援補助金</strong></td>
+            <td class="subsidy-amount">要確認</td>
+            <td>4月以降公募開始</td>
+            <td>備品費、広報費、家賃</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="subsidy-section">
+      <h3>シミュレーション：あやの場合</h3>
+      <table class="subsidy-table">
+        <thead>
+          <tr><th>項目</th><th>実費</th><th>補助で戻る額</th><th>自己負担</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MacBook Pro M4</td><td>30万円</td><td class="subsidy-amount">10万円</td><td>20万円</td></tr>
+          <tr><td>モニター</td><td>5万円</td><td class="subsidy-amount">約3万円</td><td>2万円</td></tr>
+          <tr><td>iPad + ソフト</td><td>15万円</td><td class="subsidy-amount">要相談（最大7万円）</td><td>8万円</td></tr>
+          <tr><td>AI課金（年間）</td><td>12万円</td><td class="subsidy-amount">6万円</td><td>6万円</td></tr>
+          <tr><td>ツール月額（年間）</td><td>6万円</td><td class="subsidy-amount">3万円</td><td>3万円</td></tr>
+          <tr><td>広告・集客費</td><td>20万円</td><td class="subsidy-amount">13万円</td><td>7万円</td></tr>
+          <tr><td>交通費（販路開拓分）</td><td>10万円</td><td class="subsidy-amount">6万円</td><td>4万円</td></tr>
+          <tr style="background:rgba(43,181,181,0.04);font-weight:700;">
+            <td>合計</td><td>98万円</td><td class="subsidy-amount">最大 約48万円</td><td>約50万円</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="subsidy-section">
+      <h3>やることチェックリスト</h3>
+      <div class="subsidy-progress-bar">
+        <div class="label">進捗</div>
+        <div class="subsidy-progress-bg">
+          <div class="subsidy-progress-fill" id="subsidy-progress-fill" style="width:0%"></div>
+        </div>
+        <div class="subsidy-progress-text" id="subsidy-progress-text">0%</div>
+      </div>
+      <div class="subsidy-checklist" id="subsidy-checklist"></div>
+    </div>
+    <div class="subsidy-note">
+      <strong>覚えておくこと：</strong><br>
+      - 申請窓口は<strong>横浜商工会議所</strong>（自宅が横浜なので）<br>
+      - お金の使い先は湘南・鎌倉でOK<br>
+      - チームメイトさんは藤沢の商工会議所で別々に申請<br>
+      - MacはIT導入支援事業者を通して買う（Apple Store直接購入はNG）<br>
+      - コミュニティ費用は補助対象外。交通費は販路開拓目的のみOK
+    </div>
+  </div>
+
+  <div class="view" id="view-list">
+    <div style="margin-bottom:16px; display:flex; gap:8px; flex-wrap:wrap;" id="filter-buttons">
+      <button onclick="filterList('all', this)" style="padding:6px 14px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);border-radius:16px;cursor:pointer;font-family:inherit;font-size:12px;">ALL</button>
+      <button onclick="filterList('brain', this)" style="padding:6px 14px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:16px;cursor:pointer;font-family:inherit;font-size:12px;">Brain</button>
+      <button onclick="filterList('promo', this)" style="padding:6px 14px;border:1px solid var(--accent2);background:transparent;color:var(--accent2);border-radius:16px;cursor:pointer;font-family:inherit;font-size:12px;">プロモ</button>
+      <button onclick="filterList('course', this)" style="padding:6px 14px;border:1px solid var(--accent3);background:transparent;color:var(--accent3);border-radius:16px;cursor:pointer;font-family:inherit;font-size:12px;">講座</button>
+      <button onclick="filterList('ai', this)" style="padding:6px 14px;border:1px solid var(--gold);background:transparent;color:var(--gold);border-radius:16px;cursor:pointer;font-family:inherit;font-size:12px;">AI活用</button>
+      <button onclick="filterList('dream', this)" style="padding:6px 14px;border:1px solid var(--danger);background:transparent;color:var(--danger);border-radius:16px;cursor:pointer;font-family:inherit;font-size:12px;">夢</button>
+    </div>
+    <div class="goal-list" id="goal-list"></div>
+    <div class="done-section" id="done-section" style="display:none;">
+      <button class="done-toggle" onclick="toggleDoneSection()">
+        <span class="arrow" id="done-arrow">▶</span>
+        🎉 達成済み <span class="count" id="done-count">0</span>
+      </button>
+      <div class="done-list" id="done-list" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<button class="fab" onclick="openModal()">+</button>
+<div class="toast" id="toast">
+  <span id="toast-text">✅ 完了しました</span>
+  <button onclick="undoLastDone()">元に戻す</button>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">新しい目標を追加</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <label>タイトル</label>
+    <input type="text" id="input-title" placeholder="例：Brain 1本目リリース">
+
+    <div class="modal-row">
+      <div>
+        <label>カテゴリ</label>
+        <select id="input-category">
+          <option value="brain">Brain・コンテンツ</option>
+          <option value="promo">プロモ・ローンチPD</option>
+          <option value="course">講座・商品設計</option>
+          <option value="ai">AI活用・セミナー</option>
+          <option value="dream">夢・店舗</option>
+          <option value="other">その他</option>
+        </select>
+      </div>
+      <div>
+        <label>優先度</label>
+        <select id="input-priority">
+          <option value="high">🔥 高（今すぐ！）</option>
+          <option value="mid">⭐ 中（今月中）</option>
+          <option value="low">📌 低（いつか）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-row">
+      <div>
+        <label>期限</label>
+        <input type="date" id="input-date">
+      </div>
+      <div>
+        <label>目標金額（万円）</label>
+        <input type="number" id="input-amount" placeholder="例：30" min="0">
+      </div>
+    </div>
+
+    <label>メモ・なぜやるか</label>
+    <textarea id="input-memo" placeholder="例：プロモ10件の経験を29,800円でBrainに。アフィリ50%で自動拡散"></textarea>
+
+    <label>具体的なステップ（やること）</label>
+    <div class="steps-editor" id="steps-editor"></div>
+    <button class="add-step-btn" onclick="addStepInput()">+ ステップを追加</button>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">キャンセル</button>
+      <button class="btn-primary" onclick="saveGoal()">追加する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'dream-calendar-goals-v2';
+let goals = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let currentYear = 2026;
+let currentMonth = 3;
+let currentFilter = 'all';
+let editingId = null;
+let stepInputs = [];
+
+const catLabels = { brain: 'Brain', promo: 'プロモ', course: '講座', ai: 'AI活用', dream: '夢', other: 'その他' };
+const priorityLabels = { high: '🔥 高', mid: '⭐ 中', low: '📌 低' };
+
+// Default goals with full detail
+if (goals.length === 0) {
+  goals = [
+    {
+      id: 1, title: 'Brain 1本目：売れるバナー＆導線設計の全て',
+      category: 'brain', priority: 'high', date: '2026-04-21', amount: 30,
+      memo: 'プロモ10件の経験を29,800円で販売。アフィリ50%で購入者が自動拡散。月15万のストック収入の第一歩',
+      steps: [
+        { text: '構成を決める（目次・章立て）', done: false },
+        { text: 'テンプレ素材30枚を用意', done: false },
+        { text: '本文を執筆（1日1章ペース）', done: false },
+        { text: 'サムネイル画像を作成', done: false },
+        { text: 'Brainに入稿・アフィリ50%設定', done: false },
+        { text: 'SNSで告知・販売開始', done: false }
+      ], done: false
+    },
+    {
+      id: 2, title: 'ちゃかなんに講座を提案する',
+      category: 'course', priority: 'high', date: '2026-04-05', amount: 0,
+      memo: '撮影管理シート＋会員サイトの箱を送る。「面白いもの作ったから見て！」で軽く投げる',
+      steps: [
+        { text: 'LINEで管理シートを送る', done: false },
+        { text: '会員サイトのURLを共有', done: false },
+        { text: '反応を見てスライドデザインの好みを聞く', done: false }
+      ], done: false
+    },
+    {
+      id: 3, title: 'Brain 2本目：Claude×Canvaバナー30枚/1h術',
+      category: 'brain', priority: 'mid', date: '2026-06-15', amount: 15,
+      memo: '9,800円で販売。AI活用系は需要高い。1本目の購入者リストにも告知',
+      steps: [
+        { text: '実際にClaudeでバナー作成の手順を整理', done: false },
+        { text: 'プロンプトテンプレを10種類用意', done: false },
+        { text: 'ビフォーアフター事例を作成', done: false },
+        { text: '執筆・入稿', done: false }
+      ], done: false
+    },
+    {
+      id: 4, title: 'LINE公式＋自動ステップ配信を構築',
+      category: 'brain', priority: 'mid', date: '2026-05-20', amount: 10,
+      memo: '無料テンプレ3枚→LINE登録→7日間ステップ→Brain購入の自動導線。月10万の仕組み化',
+      steps: [
+        { text: 'LINE公式アカウント開設', done: false },
+        { text: '無料プレゼント用テンプレ3枚を作成', done: false },
+        { text: '7日間のステップ配信文を作成', done: false },
+        { text: 'LP or Instagram → LINE登録の導線を設計', done: false }
+      ], done: false
+    },
+    {
+      id: 5, title: 'Instagram発信スタート（週3投稿）',
+      category: 'promo', priority: 'mid', date: '2026-05-15', amount: 0,
+      memo: 'AI×デザインのTips発信。LINE登録への入口。Claudeで投稿文を半自動化',
+      steps: [
+        { text: 'アカウントのコンセプトを決める', done: false },
+        { text: '投稿テンプレ3種類をCanvaで作成', done: false },
+        { text: '最初の10投稿を一気に作り溜め', done: false },
+        { text: '投稿開始（週3ペース）', done: false }
+      ], done: false
+    },
+    {
+      id: 6, title: '商工会議所にAIセミナーを持ち込む',
+      category: 'ai', priority: 'mid', date: '2026-06-01', amount: 10,
+      memo: '飲食店×AI活用は競合ゼロのブルーオーシャン。1回5〜15万円。月2回で年120〜360万',
+      steps: [
+        { text: '商工会議所のHPでセミナー募集窓口を調べる', done: false },
+        { text: 'セミナー企画書を1枚にまとめる', done: false },
+        { text: '電話 or メールで問い合わせ', done: false },
+        { text: 'セミナー資料をCanvaで作成', done: false }
+      ], done: false
+    },
+    {
+      id: 7, title: 'ローンチPD案件（成果報酬型）',
+      category: 'promo', priority: 'mid', date: '2026-09-30', amount: 50,
+      memo: '売上の10〜20%。売れそうな人を嗅覚で選ぶ。300万売上なら30〜60万の報酬',
+      steps: [
+        { text: 'コミュニティ内で候補を見つける', done: false },
+        { text: '「ディレクションもやりたい」と手を挙げる', done: false },
+        { text: '成果報酬型の条件で合意', done: false },
+        { text: 'プロモーション設計・実行', done: false }
+      ], done: false
+    },
+    {
+      id: 8, title: 'Canvaテンプレパック（飲食店向け）',
+      category: 'brain', priority: 'low', date: '2026-08-31', amount: 15,
+      memo: '5,000〜15,000円のセット販売。BOOTH/Gumroadで完全自動販売。飲食10年の経験が差別化',
+      steps: [
+        { text: 'メニュー表テンプレ10種類', done: false },
+        { text: 'SNS投稿テンプレ20種類', done: false },
+        { text: 'チラシ・POP 10種類', done: false },
+        { text: 'ショップカード10種類', done: false },
+        { text: '販売ページを作成（BOOTH or Gumroad）', done: false }
+      ], done: false
+    },
+    {
+      id: 9, title: '商品設計まるっとサポート 2件目',
+      category: 'course', priority: 'low', date: '2026-11-30', amount: 80,
+      memo: 'ちゃかなん案件を実績に、正規価格（50〜100万）で2件目。講座主の先生が候補',
+      steps: [
+        { text: 'ちゃかなん案件を完了させる（実績）', done: false },
+        { text: 'サービス概要を1ページにまとめる', done: false },
+        { text: '講座主の先生に提案', done: false },
+        { text: '商品設計〜会員サイト構築', done: false }
+      ], done: false
+    },
+    {
+      id: 10, title: 'AIセミナー初回開催',
+      category: 'ai', priority: 'low', date: '2026-09-15', amount: 10,
+      memo: '飲食店オーナー向け。Canva×AI、SNS×AI、業務効率化がテーマ',
+      steps: [
+        { text: '商工会議所と日程調整', done: false },
+        { text: 'セミナー資料を完成', done: false },
+        { text: 'リハーサル', done: false },
+        { text: '本番開催', done: false },
+        { text: '参加者に個別コンサルを案内', done: false }
+      ], done: false
+    },
+    {
+      id: 11, title: '年収1000万達成!',
+      category: 'dream', priority: 'low', date: '2028-12-31', amount: 1000,
+      memo: 'Brain月25万 + LINE仕組み月15万 + ローンチPD年200万 + 商品設計年240万 + AIセミナー年140万 = 約1000万',
+      steps: [
+        { text: '第1層（自動収入）月25万達成', done: false },
+        { text: '第2層（LINE仕組み）月15万達成', done: false },
+        { text: '第3層（高単価）年500万達成', done: false }
+      ], done: false
+    },
+    {
+      id: 12, title: '湘南・鎌倉にお店をオープン',
+      category: 'dream', priority: 'low', date: '2029-06-01', amount: 0,
+      memo: '1F: カフェ＋シェアオフィス＋ギャラリー・雑貨 / 2F: チーム・事業オフィス / 週末: イベントスペース貸出',
+      steps: [
+        { text: 'オンライン年収1000万を安定させる', done: false },
+        { text: '物件リサーチ開始', done: false },
+        { text: '有限会社を店舗運営法人として復活', done: false },
+        { text: '内装デザイン・コンセプト設計', done: false },
+        { text: 'オープン!', done: false }
+      ], done: false
+    },
+    {
+      id: 13, title: 'NBAお断りメールを送る',
+      category: 'other', priority: 'high', date: '2026-03-28', amount: 0,
+      memo: '主人に反対されたと伝える。友人関係は継続。「また普通に遊ぼうね」で締める',
+      steps: [
+        { text: 'メール文面を確認', done: false },
+        { text: '送信する', done: false }
+      ], done: false
+    },
+    {
+      id: 14, title: 'セミナー：Geminiで画像生成！プロフ写真＆発信画像を作ろう',
+      category: 'ai', priority: 'high', date: '2026-05-01', amount: 10,
+      memo: '90〜120分セミナー。AIで自分のプロフ写真・SNS発信素材を作る実践ワークショップ。初心者でも参加しやすいテーマ',
+      steps: [
+        { text: 'Geminiの画像生成機能をリサーチ・検証', done: false },
+        { text: 'セミナー構成を決める（レクチャー30分＋実践60分）', done: false },
+        { text: 'スライド資料をCanvaで作成', done: false },
+        { text: '参加者用ステップガイドPDFを作成', done: false },
+        { text: '集客・告知（SNS・コミュニティ）', done: false },
+        { text: '開催！', done: false }
+      ], done: false
+    },
+    {
+      id: 15, title: 'セミナー：NotebookLM活用方法',
+      category: 'ai', priority: 'mid', date: '2026-05-15', amount: 10,
+      memo: '90〜120分。GoogleのAI情報整理ツール。起業家にとって最強のリサーチ＆学習ツールとして紹介',
+      steps: [
+        { text: 'NotebookLMの活用パターンを5つ以上整理', done: false },
+        { text: 'デモ用の実例を3つ作成', done: false },
+        { text: 'スライド＆ハンズオン資料作成', done: false },
+        { text: '開催', done: false }
+      ], done: false
+    },
+    {
+      id: 16, title: 'セミナー：Soraで音楽を作ろう！権利収入も狙える？',
+      category: 'ai', priority: 'mid', date: '2026-06-01', amount: 10,
+      memo: '90〜120分。AI音楽生成で自分のBGMを作る＋配信サービスで権利収入化の可能性を探る。楽しくて話題性のあるテーマ',
+      steps: [
+        { text: 'Soraの音楽生成機能をリサーチ・検証', done: false },
+        { text: '権利収入の仕組み（DistroKid等）を調査', done: false },
+        { text: '実際に1曲作って配信してみる（実体験）', done: false },
+        { text: 'セミナー資料作成', done: false },
+        { text: '開催', done: false }
+      ], done: false
+    },
+    {
+      id: 17, title: 'セミナー：Gammaでスライド自動生成',
+      category: 'ai', priority: 'mid', date: '2026-06-15', amount: 10,
+      memo: '90〜120分。テキスト入力だけでプレゼン資料が完成するGamma。起業家のセミナー資料作りを10倍速にする',
+      steps: [
+        { text: 'Gammaの機能・テンプレを検証', done: false },
+        { text: 'ビフォーアフター事例を作成', done: false },
+        { text: '参加者が実際に作れるワーク設計', done: false },
+        { text: '開催', done: false }
+      ], done: false
+    },
+    {
+      id: 18, title: 'セミナー：チラシ制作講座',
+      category: 'course', priority: 'mid', date: '2026-07-01', amount: 10,
+      memo: '90〜120分。Canvaで初心者でもプロ級チラシが作れる。お教室の先生・サロンオーナーに需要大',
+      steps: [
+        { text: 'ターゲット別テンプレ3種類を用意', done: false },
+        { text: 'デザインの基本ルール（色・フォント・余白）をまとめる', done: false },
+        { text: 'ビフォーアフター添削事例を5つ作成', done: false },
+        { text: '開催', done: false }
+      ], done: false
+    },
+    {
+      id: 19, title: 'セミナー：デザイン基礎講座',
+      category: 'course', priority: 'mid', date: '2026-07-15', amount: 15,
+      memo: '90〜120分。配色・レイアウト・フォント選びの基本。「なんかダサい」を「プロっぽい」に変える。シリーズ化も可能',
+      steps: [
+        { text: 'カリキュラム設計（配色・レイアウト・フォント）', done: false },
+        { text: 'NG例＆OK例のビジュアル素材を作成', done: false },
+        { text: '実践ワークを設計', done: false },
+        { text: '開催', done: false }
+      ], done: false
+    },
+    {
+      id: 20, title: 'セミナー：Canva活用マスター講座',
+      category: 'course', priority: 'mid', date: '2026-08-01', amount: 10,
+      memo: '90〜120分。Canvaの便利機能を全部教える。ブランドキット・一括作成・アニメーション等。知らない機能が多くて驚かれるテーマ',
+      steps: [
+        { text: 'Canvaの隠れ機能リストを作成', done: false },
+        { text: 'デモ動画 or スクショを準備', done: false },
+        { text: 'ハンズオン資料作成', done: false },
+        { text: '開催', done: false }
+      ], done: false
+    }
+  ];
+  saveData();
+}
+
+// Migration v4: update dates + add new goals
+const MIGRATION_KEY_V4 = 'dream-calendar-migration-v4';
+if (!localStorage.getItem(MIGRATION_KEY_V4)) {
+  // Update existing seminar dates (content ready by May)
+  const dateUpdates = {
+    14: '2026-04-25', // Gemini
+    15: '2026-04-28', // NotebookLM
+    16: '2026-05-05', // Sora
+    17: '2026-05-10', // Gamma
+    18: '2026-04-20', // Flyer - almost done
+    19: '2026-05-15', // Design basics
+    20: '2026-05-20', // Canva master
+  };
+  goals.forEach(g => { if (dateUpdates[g.id]) g.date = dateUpdates[g.id]; });
+  // Mark flyer seminar steps as mostly done
+  const flyer = goals.find(g => g.id === 18);
+  if (flyer && flyer.steps) {
+    flyer.steps[0].done = true; flyer.steps[1].done = true; flyer.steps[2].done = true;
+    flyer.memo = '90〜120分。ほぼ完成済み！最終調整のみ。Canvaで初心者でもプロ級チラシが作れる';
+  }
+
+  // New goals to add
+  const newGoals = [
+    {
+      id: 21, title: 'ガッツリ版デザイン講座（本格カリキュラム）',
+      category: 'course', priority: 'high', date: '2026-04-30', amount: 50,
+      memo: '4月中に完成→募集開始！プロモ仲間を育てる目的もある。バナー・LP・導線デザインまで。セミナーとは別の本格講座',
+      steps: [
+        { text: 'カリキュラム全体を設計（何回・何を教えるか）', done: false },
+        { text: '各回のスライド・資料を作成', done: false },
+        { text: '受講生用テンプレ＆素材を準備', done: false },
+        { text: '価格設定・募集ページを作成', done: false },
+        { text: '募集開始！コミュニティ内で告知', done: false },
+        { text: '講座スタート', done: false }
+      ], done: false
+    },
+    {
+      id: 22, title: 'リアルイベント：あやの古着販売',
+      category: 'dream', priority: 'mid', date: '2026-06-01', amount: 5,
+      memo: '鎌倉・湘南エリアで自分の古着を販売。将来の店舗の練習＋ファンづくり。イベントプロデュースの実績にもなる',
+      steps: [
+        { text: '販売する服をセレクト・写真撮影', done: false },
+        { text: '場所を探す（レンタルスペース or マルシェ出店）', done: false },
+        { text: '告知用のチラシ＆SNS投稿を作成', done: false },
+        { text: '値付け・ディスプレイ準備', done: false },
+        { text: 'イベント開催！', done: false },
+        { text: '振り返り・次回に活かすメモ', done: false }
+      ], done: false
+    },
+    {
+      id: 23, title: 'コラボイベント企画（例：お菓子の先生×あや）',
+      category: 'dream', priority: 'mid', date: '2026-07-01', amount: 10,
+      memo: '誰かと組んで楽しいイベントを企画！お菓子・アロマ・ヨガetc. あやの企画力×相手の専門性。将来のイベントスペース運営の練習',
+      steps: [
+        { text: 'コラボ相手の候補をリストアップ（3人以上）', done: false },
+        { text: '一番合いそうな人に声をかける', done: false },
+        { text: 'イベントコンセプトを一緒に決める', done: false },
+        { text: '会場・日程を決める', done: false },
+        { text: '告知チラシ＆集客', done: false },
+        { text: 'イベント開催！', done: false },
+        { text: '参加者の声を集める（実績に）', done: false }
+      ], done: false
+    },
+    {
+      id: 24, title: '全セミナー資料を5月末までに完成させる',
+      category: 'ai', priority: 'high', date: '2026-05-31', amount: 0,
+      memo: 'Gemini・NotebookLM・Sora・Gamma・デザイン・Canva全ての資料を5月中に作り終える。6月以降はいつでも開催できる状態に',
+      steps: [
+        { text: 'チラシ講座（ほぼ完成）→ 最終調整', done: false },
+        { text: 'Gemini画像生成 → 資料完成', done: false },
+        { text: 'NotebookLM → 資料完成', done: false },
+        { text: 'Gamma → 資料完成', done: false },
+        { text: 'Sora → 資料完成', done: false },
+        { text: 'デザイン基礎 → 資料完成', done: false },
+        { text: 'Canvaマスター → 資料完成', done: false }
+      ], done: false
+    }
+  ];
+  const existingIds = goals.map(g => g.id);
+  newGoals.forEach(g => { if (!existingIds.includes(g.id)) goals.push(g); });
+  saveData();
+  localStorage.setItem(MIGRATION_KEY_V4, 'done');
+  localStorage.removeItem('dream-calendar-migration-v3');
+}
+
+// === Migration V5: AIコンテンツ事業の目標追加 ===
+const MIGRATION_KEY_V5 = 'dream-calendar-migration-v5';
+if (!localStorage.getItem(MIGRATION_KEY_V5)) {
+  const v5Goals = [
+    {
+      id: 30, title: 'デモサイト（ポートフォリオ）制作',
+      category: 'ai', priority: 'high', date: '2026-04-15', amount: 0,
+      memo: 'AI実績一覧を見せるサイト。クライアントに「こんなの作りたい！」を体感させる。LINEリッチメニューから飛ばす',
+      steps: [
+        { text: '掲載する実績を選定（アプリ・スライド・LP・会員サイト等）', done: false },
+        { text: 'デモサイトのデザイン・構成を決める', done: false },
+        { text: 'サイト制作＆Netlifyにデプロイ', done: false },
+        { text: '個別相談申込ボタンを設置', done: false }
+      ], done: false
+    },
+    {
+      id: 31, title: 'LINEリッチメニュー構築',
+      category: 'ai', priority: 'high', date: '2026-04-20', amount: 0,
+      memo: 'リッチメニューからデモサイト・サービス一覧・個別相談申込に飛べる導線を作る',
+      steps: [
+        { text: 'LINE公式のリッチメニューをデザイン', done: false },
+        { text: 'デモサイトへのリンク設定', done: false },
+        { text: '個別相談申込フォーム作成', done: false },
+        { text: 'テスト＆公開', done: false }
+      ], done: false
+    },
+    {
+      id: 32, title: 'Brain記事「AIでオリジナルツールを作る方法」',
+      category: 'brain', priority: 'mid', date: '2026-05-15', amount: 30,
+      memo: '夢カレンダー制作の全記録をBrain記事に。プロンプト公開＋ビフォーアフター。アフィリ50%',
+      steps: [
+        { text: '記事構成を決める', done: false },
+        { text: 'スクショ・ビフォーアフター素材を準備', done: false },
+        { text: '実際のプロンプト（指示文）をまとめる', done: false },
+        { text: '記事執筆＆公開', done: false }
+      ], done: false
+    },
+    {
+      id: 33, title: '商工会でAI活用セミナー開催',
+      category: 'course', priority: 'mid', date: '2026-05-30', amount: 5,
+      memo: 'その場でリアルタイムにアプリを作るデモが最強の差別化。参加者→個別サポートに繋げる',
+      steps: [
+        { text: '商工会に企画を持ち込む', done: false },
+        { text: 'セミナー内容・デモの流れを設計', done: false },
+        { text: 'デモ用のアプリテンプレを準備', done: false },
+        { text: 'セミナー開催＆個別相談の案内', done: false }
+      ], done: false
+    },
+    {
+      id: 34, title: 'インスタAI活用アカウント開始',
+      category: 'ai', priority: 'low', date: '2026-05-01', amount: 0,
+      memo: '月2〜3本でOK。AIでリアルタイムにアプリ作る画面録画リール。セミナーとBrainへの導線',
+      steps: [
+        { text: 'アカウントの方向性・プロフィール決め', done: false },
+        { text: '最初のリール動画を撮影（夢カレンダー制作過程）', done: false },
+        { text: 'Brain・LINE・セミナーへの導線を設置', done: false }
+      ], done: false
+    }
+  ];
+  const existingIds = goals.map(g => g.id);
+  v5Goals.forEach(g => { if (!existingIds.includes(g.id)) goals.push(g); });
+  saveData();
+  localStorage.setItem(MIGRATION_KEY_V5, 'done');
+}
+
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(goals)); }
+
+// ========== メモ機能 ==========
+const MEMO_KEY = 'dream-calendar-memos';
+let memos = JSON.parse(localStorage.getItem(MEMO_KEY) || '[]');
+
+function saveMemos() { localStorage.setItem(MEMO_KEY, JSON.stringify(memos)); }
+
+function addMemo() {
+  const input = document.getElementById('memo-input');
+  const text = input.value.trim();
+  if (!text) return;
+  memos.unshift({ id: Date.now(), text, createdAt: new Date().toISOString() });
+  saveMemos();
+  input.value = '';
+  renderMemos();
+  input.focus();
+}
+
+function deleteMemo(id) {
+  memos = memos.filter(m => m.id !== id);
+  saveMemos();
+  renderMemos();
+}
+
+function clearAllMemos() {
+  if (confirm('メモを全て削除しますか？')) {
+    memos = [];
+    saveMemos();
+    renderMemos();
+  }
+}
+
+function promoteToGoal(id) {
+  const memo = memos.find(m => m.id === id);
+  if (!memo) return;
+  document.getElementById('modal-title').value = memo.text;
+  document.getElementById('modal-memo').value = '';
+  document.getElementById('modal-date').value = '';
+  document.getElementById('modal-amount').value = '';
+  document.getElementById('modal-category').value = 'dream';
+  document.getElementById('modal-priority').value = 'mid';
+  document.getElementById('modal-steps').value = '';
+  document.getElementById('modal-id').value = '';
+  document.getElementById('modal').style.display = 'flex';
+  // メモから削除
+  memos = memos.filter(m => m.id !== id);
+  saveMemos();
+  renderMemos();
+}
+
+function renderMemos() {
+  const container = document.getElementById('memo-list');
+  const countBar = document.getElementById('memo-count-bar');
+  const countText = document.getElementById('memo-count-text');
+
+  if (memos.length === 0) {
+    countBar.style.display = 'none';
+    container.innerHTML = `
+      <div class="memo-empty">
+        <div class="emoji">💡</div>
+        <p>メモはまだありません<br>思いついたアイディアをどんどん入れよう！</p>
+      </div>`;
+    return;
+  }
+
+  countBar.style.display = 'flex';
+  countText.textContent = `${memos.length}件のメモ`;
+
+  container.innerHTML = memos.map(m => {
+    const d = new Date(m.createdAt);
+    const timeStr = `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+    return `
+      <div class="memo-card">
+        <div style="flex:1;">
+          <div class="memo-text">${m.text}</div>
+          <div class="memo-time">${timeStr}</div>
+        </div>
+        <div class="memo-actions">
+          <button class="memo-btn promote" onclick="promoteToGoal(${m.id})" title="カレンダーに追加">📅</button>
+          <button class="memo-btn delete" onclick="deleteMemo(${m.id})" title="削除">🗑️</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ========== 音声入力 ==========
+let recognition = null;
+let isRecording = false;
+
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('このブラウザは音声入力に対応していません。\nChromeまたはSafariをお使いください。');
+    return;
+  }
+
+  if (isRecording) {
+    recognition.stop();
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'ja-JP';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  const btn = document.getElementById('mic-btn');
+  const input = document.getElementById('memo-input');
+
+  recognition.onstart = () => {
+    isRecording = true;
+    btn.classList.add('recording');
+    btn.textContent = '⏹️';
+    input.placeholder = '🎙️ 話してください...';
+  };
+
+  recognition.onresult = (e) => {
+    let transcript = '';
+    for (let i = 0; i < e.results.length; i++) {
+      transcript += e.results[i][0].transcript;
+    }
+    input.value = transcript;
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    btn.classList.remove('recording');
+    btn.textContent = '🎤';
+    input.placeholder = '💡 思いついたことをメモ...';
+    // 音声入力があれば自動でメモ追加
+    if (input.value.trim()) {
+      addMemo();
+    }
+  };
+
+  recognition.onerror = (e) => {
+    isRecording = false;
+    btn.classList.remove('recording');
+    btn.textContent = '🎤';
+    input.placeholder = '💡 思いついたことをメモ...';
+    if (e.error === 'not-allowed') {
+      alert('マイクの使用を許可してください。\n設定 → Safari → マイク で許可できます。');
+    }
+  };
+
+  recognition.start();
+}
+
+// ========== 補助金チェックリスト ==========
+const SUBSIDY_KEY = 'dream-calendar-subsidy-v1';
+const subsidyItems = [
+  { id: 's1', title: 'GビズIDプライムを確認・取得する', detail: 'gbiz-id.go.jp にアクセスしてログイン確認。アカウントがなければマイナンバーカード+スマホでオンライン即日取得できる。', deadline: '2026-04-15', deadlineLabel: '今日', urgency: 'red', urgent: true },
+  { id: 's2', title: '横浜商工会議所に電話して相談予約', detail: '「持続化補助金 第19回（4/30締切）に申請したい、事業支援計画書の発行をお願いしたい」と伝える。間に合うかどうかもここで確認。', deadline: '2026-04-16', deadlineLabel: '4/16まで', urgency: 'red', urgent: true },
+  { id: 's3', title: '経営計画書を作成する', detail: 'Claude Codeで一緒に作れる。事業内容・売上計画・販路開拓の方針を書く。商工会議所の相談前に準備しておくとスムーズ。', deadline: '2026-04-20', deadlineLabel: '4/20まで', urgency: 'red', urgent: true },
+  { id: 's4', title: '商工会議所で相談 + 事業支援計画書の発行依頼', detail: '窓口で経営計画書を見せて相談。事業支援計画書の発行には数日かかるので早めに。', deadline: '2026-04-22', deadlineLabel: '4/22まで', urgency: 'red', urgent: true },
+  { id: 's5', title: '補助事業計画書を作成（何にお金を使うか）', detail: 'Mac・広告費・イベント費など、具体的な使い道と金額を計画。見積書の準備リストも確認。', deadline: '2026-04-25', deadlineLabel: '4/25まで', urgency: 'yellow', urgent: false },
+  { id: 's6', title: '電子申請で提出（持続化補助金）', detail: 'GビズIDでログインして申請。余裕を持って4/28までに。4/30 17:00が最終締切。', deadline: '2026-04-28', deadlineLabel: '4/28まで（締切4/30）', urgency: 'yellow', urgent: false },
+  { id: 's7', title: 'デジタル化・AI導入補助金 1次申請準備', detail: 'Mac・AIツール・Adobeなどの導入計画。3年間の事業計画（売上・生産性向上の数値目標）が必要。IT導入支援事業者を見つける。', deadline: '2026-05-05', deadlineLabel: '5月上旬', urgency: 'green', urgent: false },
+  { id: 's8', title: 'デジタル化・AI導入補助金 1次申請提出', detail: '1次締切は5/12 17:00。夏前に事業開始できるスケジュール。', deadline: '2026-05-12', deadlineLabel: '5/12締切', urgency: 'yellow', urgent: false },
+  { id: 's9', title: '「特定創業支援等事業」の証明書取得に向けて動く', detail: '横浜市のセミナーや個別相談を受けて証明書を確保。これがあると持続化補助金の上限が50万→200万円に。次回申請に向けて。', deadline: '2026-05-31', deadlineLabel: '5月中', urgency: 'green', urgent: false },
+  { id: 's10', title: '神奈川県創業支援補助金の公募をチェック', detail: '4月以降に公募が始まる。備品費・広報費・家賃が対象。将来の店舗準備にも使える可能性あり。', deadline: '2026-06-30', deadlineLabel: '6月以降', urgency: 'green', urgent: false },
+  { id: 's11', title: 'YOXO BOXに相談予約（iPadやAI課金が対象か確認）', detail: 'IT・AI系スタートアップ支援の窓口。「iPadは補助対象か」「AI課金は対象か」を直接聞く。関内 ICON関内1F、平日10:00-18:00。', deadline: '2026-06-30', deadlineLabel: '補助金が落ち着いたら', urgency: 'green', urgent: false }
+];
+let subsidyChecked = JSON.parse(localStorage.getItem(SUBSIDY_KEY) || '{}');
+function saveSubsidyData() { localStorage.setItem(SUBSIDY_KEY, JSON.stringify(subsidyChecked)); }
+function toggleSubsidyCheck(id) { subsidyChecked[id] = !subsidyChecked[id]; saveSubsidyData(); renderSubsidyChecklist(); }
+function renderSubsidyChecklist() {
+  const container = document.getElementById('subsidy-checklist');
+  if (!container) return;
+  const total = subsidyItems.length;
+  const doneCount = subsidyItems.filter(item => subsidyChecked[item.id]).length;
+  const pct = Math.round((doneCount / total) * 100);
+  document.getElementById('subsidy-progress-fill').style.width = pct + '%';
+  document.getElementById('subsidy-progress-text').textContent = pct + '%';
+  container.innerHTML = subsidyItems.map(item => {
+    const checked = subsidyChecked[item.id];
+    return `<div class="subsidy-check-item ${item.urgent ? 'urgent' : ''} ${checked ? 'done' : ''}">
+        <div class="subsidy-check-box ${checked ? 'checked' : ''}" onclick="toggleSubsidyCheck('${item.id}')"></div>
+        <div style="flex:1;">
+          <div class="subsidy-check-title">${item.title}</div>
+          <div class="subsidy-check-detail">${item.detail}</div>
+          <span class="subsidy-check-deadline ${item.urgency}">${item.deadlineLabel}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  if (view === 'calendar') renderCalendar();
+  if (view === 'timeline') renderTimeline();
+  if (view === 'list') renderList();
+  if (view === 'memo') renderMemos();
+  if (view === 'subsidy') renderSubsidyChecklist();
+}
+
+function updateStats() {
+  const total = goals.length;
+  const done = goals.filter(g => g.done).length;
+  const progress = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-progress').textContent = progress + '%';
+  const now = new Date();
+  const target = new Date('2028-12-31');
+  const diffDays = Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
+  document.getElementById('stat-days').textContent = diffDays + '日';
+
+  // Income
+  const totalAmount = goals.filter(g => g.done && g.amount).reduce((s, g) => s + g.amount, 0);
+  const pct = Math.min(100, Math.round((totalAmount / 1000) * 100));
+  document.getElementById('income-fill').style.width = pct + '%';
+  document.getElementById('income-text').textContent = totalAmount + '万 / 1,000万';
+}
+
+// Calendar
+function renderCalendar() {
+  const year = currentYear, month = currentMonth;
+  document.getElementById('calendar-title').textContent = `${year}年 ${month + 1}月`;
+  const grid = document.getElementById('calendar-grid');
+  grid.innerHTML = '';
+  ['日','月','火','水','木','金','土'].forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'day-name'; el.textContent = d; grid.appendChild(el);
+  });
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+  for (let i = 0; i < firstDay; i++) { const el = document.createElement('div'); el.className = 'day-cell empty'; grid.appendChild(el); }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const el = document.createElement('div'); el.className = 'day-cell';
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayGoals = goals.filter(g => g.date === dateStr);
+    if (today.getFullYear()===year && today.getMonth()===month && today.getDate()===d) el.classList.add('today');
+    if (dayGoals.length > 0) el.classList.add('has-goals');
+    el.dataset.date = dateStr;
+
+    // Drop target
+    el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('drag-over'); });
+    el.addEventListener('dragleave', () => { el.classList.remove('drag-over'); });
+    el.addEventListener('drop', (e) => {
+      e.preventDefault(); el.classList.remove('drag-over');
+      const goalId = parseInt(e.dataTransfer.getData('text/plain'));
+      const g = goals.find(g => g.id === goalId);
+      if (g) { g.date = dateStr; saveData(); renderCalendar(); updateStats(); }
+    });
+
+    const numEl = document.createElement('div'); numEl.className = 'day-number'; numEl.textContent = d; el.appendChild(numEl);
+    dayGoals.forEach(g => {
+      const gEl = document.createElement('div');
+      gEl.className = `day-goal cat-${g.category}${g.done?' done':''}`;
+      gEl.textContent = (g.priority==='high'?'🔥 ':'') + g.title;
+      gEl.draggable = true;
+      gEl.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', g.id);
+        gEl.classList.add('dragging');
+        setTimeout(() => gEl.style.display = 'none', 0);
+      });
+      gEl.addEventListener('dragend', () => { gEl.classList.remove('dragging'); gEl.style.display = ''; });
+      gEl.onclick = (e) => { e.stopPropagation(); openEditModal(g.id); };
+      el.appendChild(gEl);
+    });
+    el.onclick = () => { document.getElementById('input-date').value = dateStr; openModal(); };
+    grid.appendChild(el);
+  }
+}
+
+function changeMonth(dir) {
+  currentMonth += dir;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderCalendar();
+}
+
+// Timeline
+function renderTimeline() {
+  const container = document.getElementById('timeline-container'); container.innerHTML = '';
+  const sorted = [...goals].sort((a,b) => a.date.localeCompare(b.date));
+  const years = {};
+  sorted.forEach(g => { const y = g.date.substring(0,4); if (!years[y]) years[y]=[]; years[y].push(g); });
+  Object.keys(years).sort().forEach(year => {
+    const yearDiv = document.createElement('div'); yearDiv.className = 'timeline-year';
+    yearDiv.innerHTML = `<h3>${year}年</h3>`;
+    years[year].forEach(g => {
+      const m = parseInt(g.date.substring(5,7));
+      const item = document.createElement('div');
+      item.className = `timeline-item priority-${g.priority||'mid'}`;
+      item.onclick = () => openEditModal(g.id);
+      let stepsHtml = '';
+      if (g.steps && g.steps.length > 0) {
+        stepsHtml = '<div class="steps">' + g.steps.map(s =>
+          `<div class="step" style="${s.done?'opacity:0.5;text-decoration:line-through':''}">${s.text}</div>`
+        ).join('') + '</div>';
+      }
+      item.innerHTML = `
+        <div class="month">${m}月</div>
+        <div class="content">
+          <div class="title" style="${g.done?'text-decoration:line-through;opacity:0.5':''}">${g.title}</div>
+          <div class="desc">${g.memo||''}</div>
+          ${g.amount ? `<div class="money">💰 ${g.amount}万円</div>` : ''}
+          ${stepsHtml}
+        </div>
+        <span class="category-tag cat-${g.category}" style="background:rgba(255,255,255,0.05);padding:4px 10px;border-radius:10px;font-size:11px;">${catLabels[g.category]}</span>
+      `;
+      yearDiv.appendChild(item);
+    });
+    container.appendChild(yearDiv);
+  });
+}
+
+// List
+function renderList() {
+  const container = document.getElementById('goal-list'); container.innerHTML = '';
+  let filtered = currentFilter==='all' ? goals : goals.filter(g => g.category===currentFilter);
+  const active = filtered.filter(g => !g.done);
+  const done = filtered.filter(g => g.done);
+  const priorityOrder = { high: 0, mid: 1, low: 2 };
+  active.sort((a,b) => {
+    const pa = priorityOrder[a.priority||'mid'], pb = priorityOrder[b.priority||'mid'];
+    if (pa !== pb) return pa - pb;
+    return a.date.localeCompare(b.date);
+  });
+  active.forEach(g => {
+    const card = document.createElement('div');
+    card.className = `goal-card priority-${g.priority||'mid'}`;
+    let stepsHtml = '';
+    if (g.steps && g.steps.length > 0) {
+      stepsHtml = '<div class="goal-steps">' + g.steps.map((s, i) =>
+        `<div class="goal-step">
+          <div class="goal-step-check ${s.done?'checked':''}" onclick="toggleStep(${g.id},${i})">
+            ${s.done?'\u2713':''}
+          </div>
+          <span class="goal-step-text ${s.done?'done':''}">${s.text}</span>
+        </div>`
+      ).join('') + '</div>';
+    }
+    card.innerHTML = `
+      <div class="goal-card-header">
+        <div class="goal-check" onclick="toggleDone(${g.id})"></div>
+        <div class="goal-info" onclick="openEditModal(${g.id})" style="cursor:pointer">
+          <div class="goal-title">${g.title}</div>
+          <div class="goal-meta">
+            <span class="cat-${g.category}">${catLabels[g.category]}</span>
+            <span class="priority-tag ${g.priority||'mid'}">${priorityLabels[g.priority||'mid']}</span>
+            ${g.amount ? `<span class="goal-money-tag">💰 ${g.amount}万円</span>` : ''}
+            <span>${g.memo||''}</span>
+          </div>
+        </div>
+        <div class="goal-date">${formatDate(g.date)}</div>
+        <div class="goal-delete" onclick="deleteGoal(${g.id})">x</div>
+      </div>
+      ${stepsHtml}
+    `;
+    container.appendChild(card);
+  });
+
+  // 達成済みセクション
+  const doneSection = document.getElementById('done-section');
+  const doneList = document.getElementById('done-list');
+  const doneCount = document.getElementById('done-count');
+  if (done.length > 0) {
+    doneSection.style.display = 'block';
+    doneCount.textContent = done.length;
+    doneList.innerHTML = done.map(g => `
+      <div class="done-card">
+        <span style="font-size:16px;">🎉</span>
+        <div class="done-title">${g.title}</div>
+        <div class="done-date">${formatDate(g.date)}</div>
+        <button class="undo-btn" onclick="toggleDone(${g.id})">↩ 戻す</button>
+      </div>
+    `).join('');
+  } else {
+    doneSection.style.display = 'none';
+  }
+}
+
+function filterList(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('#filter-buttons button').forEach(b => { b.style.background = 'transparent'; b.style.color = b.style.borderColor; });
+  if (btn) { btn.style.background = btn.style.borderColor||'var(--accent)'; btn.style.color = 'var(--bg)'; }
+  renderList();
+}
+
+function formatDate(dateStr) { const d = new Date(dateStr); return `${d.getMonth()+1}/${d.getDate()}`; }
+
+let lastToggled = null;
+let toastTimer = null;
+
+function toggleDone(id) {
+  const g = goals.find(g => g.id===id);
+  if (!g) return;
+  g.done = !g.done;
+  saveData(); updateStats(); renderAll();
+
+  if (g.done) {
+    lastToggled = id;
+    showToast(`✅「${g.title}」を達成！`);
+  }
+}
+
+function showToast(text) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = text;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 5000);
+}
+
+function undoLastDone() {
+  if (!lastToggled) return;
+  const g = goals.find(g => g.id === lastToggled);
+  if (g) { g.done = false; saveData(); updateStats(); renderAll(); }
+  document.getElementById('toast').classList.remove('show');
+  lastToggled = null;
+}
+
+let doneOpen = false;
+function toggleDoneSection() {
+  doneOpen = !doneOpen;
+  document.getElementById('done-list').style.display = doneOpen ? 'grid' : 'none';
+  document.getElementById('done-arrow').classList.toggle('open', doneOpen);
+}
+
+function toggleStep(goalId, stepIndex) {
+  const g = goals.find(g => g.id===goalId);
+  if (g && g.steps && g.steps[stepIndex] !== undefined) {
+    g.steps[stepIndex].done = !g.steps[stepIndex].done;
+    saveData(); renderAll();
+  }
+}
+
+function deleteGoal(id) {
+  if (confirm('この目標を削除しますか？')) { goals = goals.filter(g => g.id!==id); saveData(); updateStats(); renderAll(); }
+}
+
+// Steps editor
+function addStepInput(text) {
+  const editor = document.getElementById('steps-editor');
+  const idx = editor.children.length;
+  const row = document.createElement('div');
+  row.className = 'step-input-row';
+  row.innerHTML = `<input type="text" placeholder="ステップ ${idx+1}" value="${text||''}"><button onclick="this.parentElement.remove()">-</button>`;
+  editor.appendChild(row);
+}
+
+// Modal
+function openModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = '新しい目標を追加';
+  document.getElementById('input-title').value = '';
+  document.getElementById('input-category').value = 'brain';
+  document.getElementById('input-priority').value = 'mid';
+  if (!document.getElementById('input-date').value) document.getElementById('input-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('input-amount').value = '';
+  document.getElementById('input-memo').value = '';
+  document.getElementById('steps-editor').innerHTML = '';
+  document.querySelector('.btn-primary').textContent = '追加する';
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function openEditModal(id) {
+  const g = goals.find(g => g.id===id); if (!g) return;
+  editingId = id;
+  document.getElementById('modal-title').textContent = '目標を編集';
+  document.getElementById('input-title').value = g.title;
+  document.getElementById('input-category').value = g.category;
+  document.getElementById('input-priority').value = g.priority || 'mid';
+  document.getElementById('input-date').value = g.date;
+  document.getElementById('input-amount').value = g.amount || '';
+  document.getElementById('input-memo').value = g.memo || '';
+  document.getElementById('steps-editor').innerHTML = '';
+  if (g.steps) g.steps.forEach(s => addStepInput(s.text));
+  document.querySelector('.btn-primary').textContent = '更新する';
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); document.getElementById('input-date').value = ''; }
+
+function saveGoal() {
+  const title = document.getElementById('input-title').value.trim();
+  const category = document.getElementById('input-category').value;
+  const priority = document.getElementById('input-priority').value;
+  const date = document.getElementById('input-date').value;
+  const amount = parseInt(document.getElementById('input-amount').value) || 0;
+  const memo = document.getElementById('input-memo').value.trim();
+  const stepEls = document.querySelectorAll('#steps-editor input');
+  const steps = [];
+  stepEls.forEach(el => { if (el.value.trim()) steps.push({ text: el.value.trim(), done: false }); });
+
+  if (!title || !date) { alert('タイトルと期限は必須です'); return; }
+
+  if (editingId) {
+    const g = goals.find(g => g.id===editingId);
+    if (g) {
+      // Keep step done states if text matches
+      const oldSteps = g.steps || [];
+      steps.forEach(ns => { const old = oldSteps.find(os => os.text === ns.text); if (old) ns.done = old.done; });
+      Object.assign(g, { title, category, priority, date, amount, memo, steps });
+    }
+  } else {
+    goals.push({ id: Date.now(), title, category, priority, date, amount, memo, steps, done: false });
+  }
+  saveData(); closeModal(); updateStats(); renderAll();
+}
+
+function renderAll() {
+  const activeView = document.querySelector('.view.active');
+  if (activeView.id==='view-calendar') renderCalendar();
+  if (activeView.id==='view-timeline') renderTimeline();
+  if (activeView.id==='view-list') renderList();
+  if (activeView.id==='view-memo') renderMemos();
+  if (activeView.id==='view-subsidy') renderSubsidyChecklist();
+}
+
+updateStats();
+renderCalendar();
+
+// PWA Service Worker 登録
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .then(() => console.log('SW registered'))
+    .catch(e => console.log('SW failed:', e));
+}
+</script>
+</body>
+</html>

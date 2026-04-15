@@ -1,0 +1,24 @@
+{
+  "name": "Dream Calendar - 夢を叶えるカレンダー",
+  "short_name": "夢カレンダー",
+  "description": "あやの夢と目標を視覚的に管理するカレンダーアプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f9fc",
+  "theme_color": "#2bb5b5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
