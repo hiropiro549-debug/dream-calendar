@@ -237,6 +237,53 @@
   .cat-dream { color: #c0345a; }
   .cat-other { color: var(--text-sub); }
 
+  /* Day detail panel */
+  .day-detail-overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(44,62,80,0.4); backdrop-filter: blur(4px);
+    z-index: 90; justify-content: center; align-items: flex-end;
+  }
+  .day-detail-overlay.show { display: flex; }
+  .day-detail-panel {
+    background: var(--card); border-radius: 20px 20px 0 0; padding: 24px 20px 32px;
+    width: 100%; max-width: 500px; max-height: 70vh; overflow-y: auto;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.15); animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .day-detail-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1.5px solid var(--border);
+  }
+  .day-detail-header h3 { font-size: 18px; font-weight: 600; color: var(--text); }
+  .day-detail-close {
+    width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border);
+    background: transparent; color: var(--text-sub); font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .day-detail-close:hover { color: var(--danger); border-color: var(--danger); }
+  .day-detail-empty { text-align: center; padding: 24px; color: var(--text-sub); font-size: 14px; line-height: 1.8; }
+  .day-detail-goal {
+    background: var(--bg); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+    border-left: 5px solid var(--accent); cursor: pointer; transition: all 0.2s;
+  }
+  .day-detail-goal:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .day-detail-goal.cat-brain { border-left-color: #1a8a8a; }
+  .day-detail-goal.cat-promo { border-left-color: #3a7bc0; }
+  .day-detail-goal.cat-course { border-left-color: #b08520; }
+  .day-detail-goal.cat-ai { border-left-color: #7a50b0; }
+  .day-detail-goal.cat-dream { border-left-color: #c0345a; }
+  .day-detail-goal.cat-other { border-left-color: var(--text-sub); }
+  .day-detail-goal .goal-name { font-size: 15px; font-weight: 500; color: var(--text); }
+  .day-detail-goal .goal-name.done { text-decoration: line-through; opacity: 0.5; }
+  .day-detail-goal .goal-sub { font-size: 12px; color: var(--text-sub); margin-top: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .day-detail-add-btn {
+    display: block; width: 100%; padding: 14px; margin-top: 8px;
+    background: var(--accent); color: #fff; border: none; border-radius: 12px;
+    font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+    transition: all 0.2s; text-align: center; letter-spacing: 0.5px;
+  }
+  .day-detail-add-btn:hover { background: #249e9e; }
+
   /* Responsive */
   @media (max-width: 768px) {
     .calendar-grid .day-cell { height: 60px; }
@@ -498,6 +545,18 @@
       </button>
       <div class="done-list" id="done-list" style="display:none;"></div>
     </div>
+  </div>
+</div>
+
+<!-- Day Detail Panel -->
+<div class="day-detail-overlay" id="day-detail-overlay" onclick="if(event.target===this)closeDayDetail()">
+  <div class="day-detail-panel">
+    <div class="day-detail-header">
+      <h3 id="day-detail-title">4月15日</h3>
+      <button class="day-detail-close" onclick="closeDayDetail()">&#10005;</button>
+    </div>
+    <div id="day-detail-list"></div>
+    <button class="day-detail-add-btn" id="day-detail-add-btn" onclick="addGoalFromDayDetail()">+ この日に予定を追加</button>
   </div>
 </div>
 
@@ -1223,9 +1282,46 @@ function renderCalendar() {
       gEl.onclick = (e) => { e.stopPropagation(); openEditModal(g.id); };
       el.appendChild(gEl);
     });
-    el.onclick = () => { document.getElementById('input-date').value = dateStr; openModal(); };
+    el.onclick = () => { openDayDetail(dateStr); };
     grid.appendChild(el);
   }
+}
+
+// Day Detail Panel
+let selectedDate = null;
+function openDayDetail(dateStr) {
+  selectedDate = dateStr;
+  const d = new Date(dateStr);
+  const title = `${d.getMonth()+1}月${d.getDate()}日`;
+  document.getElementById('day-detail-title').textContent = title;
+  const dayGoals = goals.filter(g => g.date === dateStr);
+  const listEl = document.getElementById('day-detail-list');
+  if (dayGoals.length === 0) {
+    listEl.innerHTML = '<div class="day-detail-empty">この日の予定はまだありません</div>';
+  } else {
+    listEl.innerHTML = dayGoals.map(g => {
+      const catLabel = catLabels[g.category] || '';
+      const priLabel = g.priority === 'high' ? '高' : g.priority === 'mid' ? '中' : '低';
+      return `<div class="day-detail-goal cat-${g.category}" onclick="closeDayDetail(); openEditModal(${g.id});">
+        <div class="goal-name ${g.done ? 'done' : ''}">${g.title}</div>
+        <div class="goal-sub">
+          <span>${catLabel}</span>
+          <span>優先度：${priLabel}</span>
+          ${g.amount ? '<span style="color:var(--gold);font-weight:700;">' + g.amount + '万円</span>' : ''}
+        </div>
+        ${g.memo ? '<div style="font-size:12px;color:var(--text-sub);margin-top:6px;line-height:1.6;">' + g.memo + '</div>' : ''}
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('day-detail-overlay').classList.add('show');
+}
+function closeDayDetail() {
+  document.getElementById('day-detail-overlay').classList.remove('show');
+}
+function addGoalFromDayDetail() {
+  closeDayDetail();
+  document.getElementById('input-date').value = selectedDate;
+  openModal();
 }
 
 function changeMonth(dir) {
